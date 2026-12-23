@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Calculator, Info, RotateCcw, TrendingUp } from "lucide-react";
 import { calculateBlackScholes, calculateSensitivities } from "../api/pricing";
 import SensitivityCharts from "../components/pricing/SensitivityCharts";
@@ -22,6 +22,9 @@ const fields = [
   ["dividend", "Dividend yield (q)"],
 ];
 
+const cardClass =
+  "min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5";
+
 const greekNames = ["delta", "gamma", "vega", "theta", "rho"];
 
 export default function Options() {
@@ -32,6 +35,14 @@ export default function Options() {
   const [sensitivityData, setSensitivityData] = useState(null);
   const [sensitivityError, setSensitivityError] = useState("");
   const requestId = useRef(0);
+  const resultsRef = useRef(null);
+
+  // On a phone the results sit below the form, so bring them into view.
+  useEffect(() => {
+    if (results && window.innerWidth < 1024) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [results]);
 
   function clearOutputs() {
     requestId.current += 1;
@@ -107,62 +118,37 @@ export default function Options() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      {/* Page heading */}
-      <header className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
-            Pricing Models / Equity Derivatives
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Options Pricing
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            European option valuation and risk sensitivity analysis.
-          </p>
-        </div>
+    <div className="w-full min-w-0 space-y-6 text-left">
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Options Pricing
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          European option value and Greeks with the Black-Scholes-Merton model.
+          Binomial Tree, Monte Carlo and Heston are coming later.
+        </p>
       </header>
 
-      {/* Model navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        <span className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
-          Black-Scholes-Merton
-        </span>
-        {["Binomial Tree", "Monte Carlo", "Heston"].map((model) => (
-          <button
-            key={model}
-            type="button"
-            disabled
-            title="Coming soon"
-            className="cursor-not-allowed rounded-lg px-4 py-2 text-sm text-slate-400"
-          >
-            {model}
-          </button>
-        ))}
-      </div>
-
-      {/* Pricing workspace */}
-      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <section className={cardClass}>
           <div className="mb-6 flex items-center justify-between gap-3">
-            <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Inputs</p>
-              <h2 className="text-lg font-semibold text-slate-900">Model Parameters</h2>
-            </div>
+            <h2 className="text-lg font-semibold text-slate-900">Option</h2>
             <button
               type="button"
               onClick={handleReset}
-              className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+              className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-sm text-blue-700 hover:bg-blue-50"
             >
               <RotateCcw size={14} /> Reset
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
               {fields.map(([name, label]) => (
                 <label key={name} className="block min-w-0">
-                  <span className="mb-2 block text-xs font-medium text-slate-600">{label}</span>
+                  <span className="mb-1.5 block text-sm text-slate-700">
+                    {label}
+                  </span>
                   <input
                     name={name}
                     type="number"
@@ -171,14 +157,16 @@ export default function Options() {
                     required
                     value={params[name]}
                     onChange={handleChange}
-                    className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 h-11 text-base text-slate-900 lg:h-10 lg:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   />
                 </label>
               ))}
             </div>
 
-            <div>
-              <span className="mb-2 block text-xs font-medium text-slate-600">Option type</span>
+            <div role="group" aria-label="Option type">
+              <span className="mb-1.5 block text-sm text-slate-700">
+                Option type
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 {["call", "put"].map((type) => (
                   <button
@@ -186,7 +174,7 @@ export default function Options() {
                     type="button"
                     onClick={() => handleOptionType(type)}
                     aria-pressed={params.option_type === type}
-                    className={`rounded-lg border px-4 py-2.5 text-sm font-medium capitalize ${
+                    className={`rounded-lg border min-h-11 px-3 text-sm font-medium lg:min-h-10 capitalize ${
                       params.option_type === type
                         ? "border-blue-600 bg-blue-600 text-white"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -203,86 +191,93 @@ export default function Options() {
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
             >
-              <Calculator size={18} /> {loading ? "Calculating..." : "Calculate Price"}
+              <Calculator size={18} />{" "}
+              {loading ? "Calculating..." : "Calculate Price"}
             </button>
           </form>
 
           {error && (
-            <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
               Calculation failed: {error}
             </p>
           )}
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Outputs</p>
-              <h2 className="text-lg font-semibold text-slate-900">Results &amp; Analytics</h2>
+        <div ref={resultsRef} className="min-w-0 scroll-mt-18 space-y-5">
+          <section className={cardClass}>
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold text-slate-900">
+                Results &amp; Analytics
+              </h2>
             </div>
-            <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
-              Analytical
-            </span>
-          </div>
 
-          {!results ? (
-            <div className="flex min-h-72 flex-col items-center justify-center text-center">
-              <TrendingUp size={44} className="mb-4 text-slate-300" />
-              <h3 className="text-lg font-medium text-slate-700">Ready to calculate</h3>
-              <p className="mt-2 max-w-sm text-sm text-slate-400">
-                Enter model parameters and click Calculate Price to display the option
-                value and risk sensitivities.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-                <p className="text-sm text-slate-600">
-                  European {params.option_type} option
-                </p>
-                <p className="mt-2 text-4xl font-bold tracking-tight text-blue-700">
-                  {results.price.toFixed(4)}
+            {!results ? (
+              <div className="flex min-h-72 flex-col items-center justify-center text-center">
+                <TrendingUp size={44} className="mb-4 text-slate-300" />
+                <h3 className="text-lg font-medium text-slate-700">
+                  Ready to calculate
+                </h3>
+                <p className="mt-2 max-w-sm text-sm text-slate-500">
+                  Enter the option details, then click Calculate Price.
                 </p>
               </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="border-b border-slate-200 pb-5">
+                  <p className="text-sm text-slate-600">
+                    European {params.option_type} price
+                  </p>
+                  <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-slate-900">
+                    {results.price.toFixed(4)}
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                {greekNames.map((greek) => (
-                  <div key={greek} className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-4 text-center">
-                    <p className="text-xs font-medium uppercase text-slate-500">{greek}</p>
-                    <p className="mt-1 text-base font-semibold tabular-nums tracking-tight text-slate-900">
-                      {results[greek].toFixed(4)}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+                  {greekNames.map((greek) => (
+                    <div key={greek} className="min-w-0">
+                      <dt className="text-sm capitalize text-slate-600">
+                        {greek}
+                      </dt>
+                      <dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">
+                        {results[greek].toFixed(4)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
 
-              <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
-                <Info size={16} className="shrink-0" />
-                <p>
-                  Theta is annualized. Vega and Rho are per unit change
-                  (divide by 100 for a 1% change).
-                </p>
+                <div className="flex items-start gap-2 text-sm text-slate-600">
+                  <Info size={16} className="mt-0.5 shrink-0" />
+                  <p>
+                    Theta is annualized. Vega and Rho are per unit change
+                    (divide by 100 for a 1% change).
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
+          </section>
+
+          {sensitivityError && (
+            <p
+              role="alert"
+              className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800"
+            >
+              Sensitivity calculation failed: {sensitivityError}
+            </p>
           )}
-        </section>
+
+          {sensitivityData && (
+            <section className={cardClass}>
+              <SensitivityCharts
+                series={sensitivityData.series}
+                variable={sensitivityData.variable}
+              />
+            </section>
+          )}
+        </div>
       </div>
-
-      {sensitivityError && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-          Sensitivity calculation failed: {sensitivityError}
-        </p>
-      )}
-
-      {/* Full-width sensitivity chart */}
-      {sensitivityData && (
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <SensitivityCharts
-            series={sensitivityData.series}
-            variable={sensitivityData.variable}
-          />
-        </section>
-      )}
     </div>
   );
 }

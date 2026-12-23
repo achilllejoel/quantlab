@@ -7,7 +7,6 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
 } from "recharts";
 
 const metrics = [
@@ -32,14 +31,15 @@ export default function SensitivityCharts({ series, variable }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold text-slate-900">
+        <h3 className="text-base font-semibold text-slate-900">
           Sensitivity Analysis
         </h3>
 
         <select
           value={metric}
           onChange={(event) => setMetric(event.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 bg-white px-3 h-11 text-base text-slate-900 lg:h-10 lg:text-sm"
+          aria-label="Figure to chart"
         >
           {metrics.map((item) => (
             <option key={item.key} value={item.key}>
@@ -49,38 +49,43 @@ export default function SensitivityCharts({ series, variable }) {
         </select>
       </div>
 
-      <div className="h-80 w-full rounded-xl border border-slate-200 p-4">
+      <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={series}>
-            <CartesianGrid strokeDasharray="3 3" />
+          <LineChart
+            data={series}
+            margin={{ top: 5, right: 16, bottom: 5, left: 0 }}
+          >
+            <CartesianGrid stroke="#dce0e7" vertical={false} />
 
             <XAxis
               dataKey={variable}
               type="number"
               domain={["dataMin", "dataMax"]}
+              tick={{ fontSize: 13 }}
+              tickMargin={6}
               tickFormatter={(value) => Number(value).toFixed(1)}
             />
 
             <YAxis
-              width={65}
+              width={52}
+              tick={{ fontSize: 13 }}
               domain={["auto", "auto"]}
               tickFormatter={(value) => Number(value).toFixed(2)}
             />
 
             <Tooltip
+              contentStyle={{ fontSize: 13, borderRadius: 8 }}
               formatter={formatValue}
               labelFormatter={(value) =>
                 `${variable}: ${Number(value).toFixed(4)}`
               }
             />
 
-            <Legend />
-
             <Line
               type="monotone"
               dataKey={metric}
               name={selectedMetric.label}
-              stroke="#2563eb"
+              stroke="#1f5fbf"
               strokeWidth={2.5}
               dot={false}
               activeDot={{ r: 5 }}
@@ -90,10 +95,10 @@ export default function SensitivityCharts({ series, variable }) {
         </ResponsiveContainer>
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-sm text-slate-600">
         Sensitivities calculated using the Black-Scholes-Merton
         analytical model.
       </p>
     </div>
   );
-}
+}
