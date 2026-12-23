@@ -47,3 +47,87 @@ export async function calculateSensitivities(params) {
 
   return data;
 }
+
+// Turns the API's nested validation errors into one readable line.
+function describeError(data, label = "") {
+  if (data === null || data === undefined) return "";
+  if (typeof data !== "object") return label ? `${label}: ${data}` : `${data}`;
+  if (Array.isArray(data)) {
+    return data
+      .map((item, index) =>
+        typeof item === "object"
+          ? describeError(item, `${label} point ${index + 1}`.trim())
+          : describeError(item, label)
+      )
+      .filter(Boolean)
+      .join(" ");
+  }
+  return Object.entries(data)
+    .map(([key, value]) =>
+      describeError(
+        value,
+        ["error", "detail", "non_field_errors"].includes(key)
+          ? label
+          : `${label} ${key.replaceAll("_", " ")}`.trim()
+      )
+    )
+    .filter(Boolean)
+    .join(" ");
+}
+
+
+async function postPricing(path, params, fallbackMessage) {
+  const response = await fetch(`${API_BASE_URL}/api/pricing/${path}/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(params),
+  });
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The pricing server did not return a valid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(describeError(data) || fallbackMessage);
+  }
+
+  return data;
+}
+
+
+export function calculateBond(params) {
+  return postPricing("bonds", params, "Unable to price the bond.");
+}
+
+
+export function calculateSwap(params) {
+  return postPricing("swaps", params, "Unable to price the swap.");
+}
+
+
+export function calculateSwapExposure(params) {
+  return postPricing(
+    "swaps/exposure",
+    params,
+    "Unable to simulate the exposure."
+  );
+}
+
+
+export function calculateSwapCva(params) {
+  return postPricing("swaps/cva", params, "Unable to calculate the CVA.");
+}
+
+
+export function calculateMortgage(params) {
+  return postPricing(
+    "mortgage",
+    params,
+    "Unable to calculate the mortgage."
+  );
+}

@@ -55,3 +55,101 @@ class BlackScholesSensitivitySerializer(BlackScholesSerializer):
             })
 
         return attrs
+
+class FiniteFloatField(serializers.FloatField):
+    def to_internal_value(self, data):
+        from math import isfinite
+
+        value = super().to_internal_value(data)
+        if not isfinite(value):
+            raise serializers.ValidationError("Must be a finite number.")
+        return value
+
+
+class CurvePointSerializer(serializers.Serializer):
+    maturity = FiniteFloatField(min_value=0.001, max_value=100)
+    rate = FiniteFloatField(min_value=-0.1, max_value=1.0)
+
+
+class CurveInputSerializer(serializers.Serializer):
+    curve = CurvePointSerializer(many=True)
+
+    def validate_curve(self, points):
+        if not 1 <= len(points) <= 30:
+            raise serializers.ValidationError(
+                "Provide between 1 and 30 curve points."
+            )
+        if len({p["maturity"] for p in points}) != len(points):
+            raise serializers.ValidationError(
+                "Each curve maturity can only appear once."
+            )
+        return points
+
+
+class BondSerializer(CurveInputSerializer):
+    face_value = FiniteFloatField(min_value=0.01, max_value=1e12)
+    coupon_rate = FiniteFloatField(min_value=0, max_value=1.0)
+    maturity = FiniteFloatField(min_value=0.01, max_value=100)
+    frequency = serializers.ChoiceField(choices=[1, 2, 4], default=2)
+
+
+class SwapSerializer(CurveInputSerializer):
+    notional = FiniteFloatField(min_value=0.01, max_value=1e12)
+    fixed_rate = FiniteFloatField(min_value=-0.1, max_value=1.0)
+    maturity = FiniteFloatField(min_value=0.01, max_value=100)
+    fixed_frequency = serializers.ChoiceField(
+        choices=[1, 2, 4], default=1
+    )
+    floating_frequency = serializers.ChoiceField(
+        choices=[1, 2, 4], default=2
+    )
+    position = serializers.ChoiceField(
+        choices=["payer", "receiver"], default="payer"
+    )
+
+
+class SwapSimulationSerializer(SwapSerializer):
+    maturity = FiniteFloatField(min_value=0.01, max_value=30)
+    volatility = FiniteFloatField(
+        min_value=0, max_value=0.05, default=0.01
+    )
+    mean_reversion = FiniteFloatField(
+        min_value=0, max_value=1.0, default=0.03
+    )
+    paths = serializers.ChoiceField(
+        choices=[1000, 5000, 10000], default=5000
+    )
+
+
+class SwapExposureSerializer(SwapSimulationSerializer):
+    confidence = FiniteFloatField(
+        min_value=0.5, max_value=0.999, default=0.95
+    )
+
+
+class SwapCvaSerializer(SwapSimulationSerializer):
+    counterparty_spread = FiniteFloatField(min_value=0, max_value=0.5)
+    counterparty_recovery = FiniteFloatField(
+        min_value=0, max_value=0.95, default=0.4
+    )
+    own_spread = FiniteFloatField(min_value=0, max_value=0.5, default=0)
+    own_recovery = FiniteFloatField(
+        min_value=0, max_value=0.95, default=0.4
+    )
+
+
+class MortgageSerializer(serializers.Serializer):
+    property_price = FiniteFloatField(min_value=1, max_value=1e12)
+    down_payment = FiniteFloatField(min_value=0, default=0)
+    annual_rate = FiniteFloatField(min_value=0, max_value=0.3)
+    term_months = serializers.IntegerField(min_value=1, max_value=600)
+    extra_payment = FiniteFloatField(
+        min_value=0, max_value=1e12, default=0
+    )
+
+    def validate(self, attrs):
+        if attrs["down_payment"] >= attrs["property_price"]:
+            raise serializers.ValidationError({
+                "down_payment": "Must be less than the property price."
+            })
+        return attrs
