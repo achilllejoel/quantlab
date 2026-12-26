@@ -35,6 +35,9 @@ from .serializers import SwapCvaSerializer
 from .mortgage import MortgageParams, price_mortgage
 from .serializers import MortgageSerializer
 
+from .buy_vs_rent import BuyVsRentParams, compare_buy_and_rent
+from .serializers import BuyVsRentSerializer
+
 
 @api_view(["POST"])
 def black_scholes_view(request):
@@ -284,5 +287,38 @@ def mortgage_view(request):
 
     return Response({
         "model": "Fixed-rate monthly amortisation",
+        **payload,
+    })
+
+
+@api_view(["POST"])
+def buy_vs_rent_view(request):
+    serializer = BuyVsRentSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    data = dict(serializer.validated_data)
+    mortgage = MortgageParams(**{
+        name: data.pop(name)
+        for name in (
+            "property_price",
+            "down_payment",
+            "annual_rate",
+            "term_months",
+            "extra_payment",
+        )
+    })
+
+    try:
+        payload = compare_buy_and_rent(
+            BuyVsRentParams(mortgage=mortgage, **data)
+        )
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        return Response(
+            {"error": str(exc)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    return Response({
+        "model": "Equal spending, difference invested",
         **payload,
     })

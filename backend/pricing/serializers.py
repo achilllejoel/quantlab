@@ -153,3 +153,31 @@ class MortgageSerializer(serializers.Serializer):
                 "down_payment": "Must be less than the property price."
             })
         return attrs
+
+
+class BuyVsRentSerializer(MortgageSerializer):
+    monthly_rent = FiniteFloatField(min_value=0, max_value=1e9)
+    rent_growth = FiniteFloatField(min_value=-0.1, max_value=0.2)
+    purchase_cost_rate = FiniteFloatField(min_value=0, max_value=0.5)
+    owner_cost_rate = FiniteFloatField(min_value=0, max_value=0.2)
+    price_growth = FiniteFloatField(min_value=-0.1, max_value=0.2)
+    horizon_years = serializers.IntegerField(min_value=1, max_value=40)
+    investment_return = FiniteFloatField(min_value=-0.1, max_value=0.2)
+    fixed_rate_years = serializers.IntegerField(
+        min_value=0, max_value=50, default=0
+    )
+    later_rate = FiniteFloatField(min_value=0, max_value=0.3, default=0)
+    selling_cost_rate = FiniteFloatField(
+        min_value=0, max_value=0.5, default=0
+    )
+    interest_tax_relief = FiniteFloatField(
+        min_value=0, max_value=1, default=0
+    )
+    investment_tax = FiniteFloatField(min_value=0, max_value=1, default=0)
+    renter_monthly_costs = FiniteFloatField(
+        min_value=0, max_value=1e9, default=0
+    )
+    rental_deposit = FiniteFloatField(
+        min_value=0, max_value=1e9, default=0
+    )
+    inflation = FiniteFloatField(min_value=0, max_value=0.2, default=0)

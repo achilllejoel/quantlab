@@ -131,3 +131,12 @@ export function calculateMortgage(params) {
     "Unable to calculate the mortgage."
   );
 }
+
+
+export function calculateBuyVsRent(params) {
+  return postPricing(
+    "mortgage/buy-vs-rent",
+    params,
+    "Unable to compare buying and renting."
+  );
+}

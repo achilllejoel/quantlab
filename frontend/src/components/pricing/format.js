@@ -13,3 +13,17 @@ export function formatAmount(value) {
   // Avoids showing "-0.00" for a value rounded to zero.
   return formatNumber(Math.abs(value) < 0.005 ? 0 : value, 2);
 }
+
+export function formatDuration(months) {
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts = [];
+  if (years) parts.push(`${years} ${years === 1 ? "year" : "years"}`);
+  if (rest || !years) parts.push(`${rest} ${rest === 1 ? "month" : "months"}`);
+  return parts.join(" ");
+}
+
+export function formatWhole(value) {
+  // Adding zero turns -0 into 0.
+  return formatNumber(Math.round(value) + 0, 0);
+}
