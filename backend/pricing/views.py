@@ -38,6 +38,8 @@ from .serializers import MortgageSerializer
 from .buy_vs_rent import BuyVsRentParams, compare_buy_and_rent
 from .serializers import BuyVsRentSerializer
 
+from .market_data import MarketDataUnavailable, market_rates
+
 
 @api_view(["POST"])
 def black_scholes_view(request):
@@ -322,3 +324,14 @@ def buy_vs_rent_view(request):
         "model": "Equal spending, difference invested",
         **payload,
     })
+
+
+@api_view(["GET"])
+def market_rates_view(request):
+    try:
+        return Response(market_rates.get())
+    except MarketDataUnavailable as exc:
+        return Response(
+            {"error": str(exc)},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )

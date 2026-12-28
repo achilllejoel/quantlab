@@ -25,6 +25,12 @@ const groups = [
       ["CVA", "/cva", "The cost of that counterparty defaulting, from CDS spreads."],
     ],
   },
+  {
+    title: "Market data",
+    tools: [
+      ["Market rates", "/market-rates", "The latest euro government curve and key rates from the ECB."],
+    ],
+  },
 ];
 
 export default function Home() {

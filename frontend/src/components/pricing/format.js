@@ -27,3 +27,12 @@ export function formatWhole(value) {
   // Adding zero turns -0 into 0.
   return formatNumber(Math.round(value) + 0, 0);
 }
+
+export function formatDate(isoDate) {
+  // Noon avoids a shift to the previous day in some time zones.
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}

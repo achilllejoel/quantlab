@@ -9,6 +9,7 @@ from .views import (
     swap_cva_view,
     mortgage_view,
     buy_vs_rent_view,
+    market_rates_view,
 )
 
 urlpatterns = [
@@ -51,5 +52,10 @@ urlpatterns = [
         "mortgage/buy-vs-rent/",
         buy_vs_rent_view,
         name="buy-vs-rent",
+    ),
+    path(
+        "market-rates/",
+        market_rates_view,
+        name="market-rates",
     ),
 ]

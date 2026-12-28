@@ -17,3 +17,12 @@ export function toApiCurve(points) {
     rate: Number(rate) / 100,
   }));
 }
+
+// Converts a curve from the API to editable points, in percent.
+export function fromApiCurve(points) {
+  return points.map(({ maturity, rate }, index) => ({
+    id: index + 1,
+    maturity: String(maturity),
+    rate: String(Number((rate * 100).toFixed(3))),
+  }));
+}

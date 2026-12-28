@@ -140,3 +140,35 @@ export function calculateBuyVsRent(params) {
     "Unable to compare buying and renting."
   );
 }
+
+
+// The rates change once a day, so one request per visit is enough.
+let marketRatesRequest = null;
+
+async function requestMarketRates() {
+  const response = await fetch(`${API_BASE_URL}/api/pricing/market-rates/`);
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The pricing server did not return a valid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(describeError(data) || "Unable to load the ECB rates.");
+  }
+
+  return data;
+}
+
+
+export function fetchMarketRates() {
+  if (!marketRatesRequest) {
+    marketRatesRequest = requestMarketRates().catch((error) => {
+      marketRatesRequest = null; // allow another try
+      throw error;
+    });
+  }
+  return marketRatesRequest;
+}

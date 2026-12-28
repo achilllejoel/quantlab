@@ -54,6 +54,7 @@ export const methodNotes = {
     ],
     limits: [
       "One curve does both jobs. Market practice uses separate projection and discounting curves.",
+      "The ECB curve button loads government bond rates, not swap rates, so results with it are only indicative.",
       "The swap starts today, with no spread on the floating leg.",
       "Holidays, day-count conventions, collateral and funding costs are left out.",
     ],
@@ -85,6 +86,7 @@ export const methodNotes = {
     ],
     limits: [
       "Volatility and mean reversion are typed in, not calibrated to market prices. This matters most.",
+      "The ECB curve button loads government bond rates, not swap rates, so results with it are only indicative.",
       "PFE is risk-neutral. Risk limits often rely on historical scenarios instead.",
       "With one factor, the whole curve moves together.",
       "One trade only, without netting or collateral.",
@@ -103,6 +105,7 @@ export const methodNotes = {
     ],
     limits: [
       "It inherits the limits of the exposure simulation, including the uncalibrated volatility.",
+      "The ECB curve button loads government bond rates, not swap rates, so results with it are only indicative.",
       "One flat CDS spread per side, instead of a curve by maturity.",
       "Defaults are independent of interest rates, so there is no wrong-way risk.",
       "CVA and DVA are separate: which side defaults first is ignored.",

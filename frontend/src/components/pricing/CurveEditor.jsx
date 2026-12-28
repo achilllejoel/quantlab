@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
-import { MAX_CURVE_POINTS } from "./curve";
+import { fetchMarketRates } from "../../api/pricing";
+import { fromApiCurve, MAX_CURVE_POINTS } from "./curve";
+import { formatDate } from "./format";
 
 const inputClass =
   "w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 h-11 text-base text-slate-900 lg:h-10 lg:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
 
 export default function CurveEditor({ points, onChange }) {
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [ecbCurve, setEcbCurve] = useState(null);
   const rates = points
     .filter((point) => point.rate !== "")
     .map((point) => Number(point.rate));
@@ -16,6 +21,24 @@ export default function CurveEditor({ points, onChange }) {
     : count;
   const summary =
     points.length === 1 && rates.length ? `Flat at ${rates[0]}%` : range;
+
+  // The note disappears as soon as a point is changed.
+  const showsEcbCurve = ecbCurve !== null && ecbCurve.points === points;
+
+  async function loadEcbCurve() {
+    setLoading(true);
+    setError("");
+    try {
+      const { latest } = (await fetchMarketRates()).curves;
+      const loaded = fromApiCurve(latest.points);
+      setEcbCurve({ date: latest.date, points: loaded });
+      onChange(loaded);
+    } catch (err) {
+      setError(err.message || "Unable to load the ECB rates.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function updatePoint(id, field, value) {
     onChange(
@@ -121,6 +144,28 @@ export default function CurveEditor({ points, onChange }) {
           Continuously compounded. Keep one point for a flat curve.
         </p>
       </div>
+      </div>
+
+      <div className="border-t border-slate-200 px-3 py-2">
+        <button
+          type="button"
+          onClick={loadEcbCurve}
+          disabled={loading}
+          className="min-h-10 text-sm font-medium text-blue-700 hover:underline disabled:opacity-60 lg:min-h-8"
+        >
+          {loading ? "Loading..." : "Use latest ECB curve"}
+        </button>
+        {showsEcbCurve && (
+          <p className="text-sm text-slate-600">
+            AAA government bonds, {formatDate(ecbCurve.date)}. Source: ECB
+            statistics.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
       </div>
     </fieldset>
   );

@@ -8,6 +8,7 @@ import Swaps from "./pages/Swaps";
 import Options from "./pages/Options";
 import Exposure from "./pages/Exposure";
 import CVA from "./pages/CVA";
+import MarketRates from "./pages/MarketRates";
 
 export default function App() {
   return (
@@ -21,8 +22,9 @@ export default function App() {
           <Route path="/options" element={<Options />} />
           <Route path="/exposure" element={<Exposure />} />
           <Route path="/cva" element={<CVA />} />
+          <Route path="/market-rates" element={<MarketRates />} />
         </Route>
       </Routes>
     </BrowserRouter>
   );
-}
+}
