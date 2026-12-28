@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BuyVsRentTab from "../components/pricing/BuyVsRentTab";
+import MethodNote from "../components/pricing/MethodNote";
 import RepaymentTab from "../components/pricing/RepaymentTab";
 import { defaultAssumptions } from "../components/pricing/buyVsRent";
 import { defaultLoan } from "../components/pricing/loan";
@@ -83,6 +84,8 @@ export default function Mortgage() {
           setComparison={setComparison}
         />
       )}
+
+      <MethodNote tool={tab === "repayment" ? "repayment" : "buyVsRent"} />
     </div>
   );
 }

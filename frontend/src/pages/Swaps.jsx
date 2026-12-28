@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Calculator, Info, ArrowLeftRight, RotateCcw } from "lucide-react";
 import { calculateSwap } from "../api/pricing";
+import MethodNote from "../components/pricing/MethodNote";
 import SwapFields from "../components/pricing/SwapFields";
 import SwapValueChart from "../components/pricing/SwapValueChart";
 import CurveEditor from "../components/pricing/CurveEditor";
@@ -267,6 +268,8 @@ export default function Swaps() {
           )}
         </div>
       </div>
+
+      <MethodNote tool="swaps" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Activity, Calculator, Info, RotateCcw } from "lucide-react";
 import { calculateSwapExposure } from "../api/pricing";
 import CurveEditor from "../components/pricing/CurveEditor";
 import ExposureChart from "../components/pricing/ExposureChart";
+import MethodNote from "../components/pricing/MethodNote";
 import SimulationFields from "../components/pricing/SimulationFields";
 import SwapFields from "../components/pricing/SwapFields";
 import { defaultCurve, toApiCurve } from "../components/pricing/curve";
@@ -282,6 +283,8 @@ export default function Exposure() {
           )}
         </div>
       </div>
+
+      <MethodNote tool="exposure" />
     </div>
   );
 }

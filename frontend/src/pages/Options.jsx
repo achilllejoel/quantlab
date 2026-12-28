@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Calculator, Info, RotateCcw, TrendingUp } from "lucide-react";
 import { calculateBlackScholes, calculateSensitivities } from "../api/pricing";
+import MethodNote from "../components/pricing/MethodNote";
 import SensitivityCharts from "../components/pricing/SensitivityCharts";
 
 const initialParams = {
@@ -278,6 +279,8 @@ export default function Options() {
           )}
         </div>
       </div>
+
+      <MethodNote tool="options" />
     </div>
   );
 }

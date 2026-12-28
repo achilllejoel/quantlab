@@ -3,6 +3,7 @@ import { ShieldCheck, Calculator, Info, RotateCcw } from "lucide-react";
 import { calculateSwapCva } from "../api/pricing";
 import CurveEditor from "../components/pricing/CurveEditor";
 import CvaCharts from "../components/pricing/CvaCharts";
+import MethodNote from "../components/pricing/MethodNote";
 import SimulationFields from "../components/pricing/SimulationFields";
 import SwapFields from "../components/pricing/SwapFields";
 import { defaultCurve, toApiCurve } from "../components/pricing/curve";
@@ -301,6 +302,8 @@ export default function CVA() {
           )}
         </div>
       </div>
+
+      <MethodNote tool="cva" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Calculator, Info, Landmark, RotateCcw } from "lucide-react";
 import { calculateBond } from "../api/pricing";
 import BondPriceChart from "../components/pricing/BondPriceChart";
 import CurveEditor from "../components/pricing/CurveEditor";
+import MethodNote from "../components/pricing/MethodNote";
 import { defaultCurve, toApiCurve } from "../components/pricing/curve";
 import { formatNumber, formatPercent } from "../components/pricing/format";
 
@@ -281,6 +282,8 @@ export default function Bonds() {
           )}
         </div>
       </div>
+
+      <MethodNote tool="bonds" />
     </div>
   );
 }
