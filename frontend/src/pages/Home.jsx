@@ -36,10 +36,10 @@ const groups = [
 export default function Home() {
   return (
     <div className="mx-auto max-w-5xl py-4 lg:py-10">
-      <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl">
+      <h1 className="max-w-3xl text-2xl font-bold tracking-tight text-balance text-slate-900 sm:text-3xl">
         Quantitative Finance, Risk &amp; Treasury Analytics
       </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-700">
         An independent quantitative finance laboratory combining financial
         modelling, risk analytics and AI-powered engineering.
       </p>
