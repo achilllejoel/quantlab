@@ -37,16 +37,12 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-5xl py-4 lg:py-10">
       <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl">
-        Quantitative models, built fast with AI and guided by experience
+        Quantitative Finance, Risk &amp; Treasury Analytics
       </h1>
-      <div className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-        <p>
-          QuantLab shows how quickly pricing and risk models can go from idea
-          to working tool. AI speeds up the coding. The modelling choices draw
-          on more than 10 years of developing and implementing quantitative
-          models in finance.
-        </p>
-      </div>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">
+        An independent quantitative finance laboratory combining financial
+        modelling, risk analytics and AI-powered engineering.
+      </p>
 
       <div className="mt-6 flex flex-col items-start gap-x-5 gap-y-4 sm:flex-row sm:items-center">
         <a
